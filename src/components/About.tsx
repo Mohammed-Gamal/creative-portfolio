@@ -52,7 +52,7 @@ export function About() {
               />
               <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/75 to-transparent p-3 font-mono text-[0.6875rem] text-white/85">
                 <MapPin size={11} />
-                Danube, Vienna — a long way from Ismailia
+                Danube, Vienna
               </figcaption>
             </div>
           </figure>
