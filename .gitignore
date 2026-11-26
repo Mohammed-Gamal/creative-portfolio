@@ -1,0 +1,18 @@
+node_modules/
+dist/
+dist-single/
+.shots/
+.preview/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Python leftovers from the original scaffold
+__pycache__/
+*.py[oc]
+.venv/
+*.egg-info

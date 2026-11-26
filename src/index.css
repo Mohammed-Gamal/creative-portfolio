@@ -1,0 +1,406 @@
+@import 'tailwindcss';
+
+/* Theme is driven by a data attribute on <html> so the user's choice beats the
+   OS preference, and so a single toggle flips every token below at once. */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+/* ---------------------------------------------------------------------------
+   Palette: borrowed from the `plasma` colormap (indigo → magenta → amber).
+   Anyone who has plotted a heatmap recognises it; everyone else just reads it
+   as warm. Each token has a text-safe and a decorative variant so contrast
+   never depends on which theme is active.
+--------------------------------------------------------------------------- */
+:root,
+[data-theme='dark'] {
+  --c-bg: #07070b;
+  --c-bg-soft: #0b0b12;
+  --c-surface: #101019;
+  --c-surface-2: #16161f;
+  --c-line: #26262f;
+  --c-line-soft: #1b1b24;
+  --c-text: #ededf2;
+  --c-muted: #9e9eac;
+  --c-dim: #8b8b9a; /* 5.8:1 on --c-bg — the mono labels are 11px */
+
+  --c-accent: #ffb454; /* text-safe */
+  --c-accent-vivid: #ffb454; /* decorative */
+  --c-magenta: #f06292;
+  --c-violet: #a78bfa;
+  --c-teal: #2dd4bf;
+  --c-danger: #ff6b81;
+
+  --c-glow: 255 180 84;
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -25px rgb(0 0 0 / 0.9);
+  --grid-line: rgb(255 255 255 / 0.035);
+}
+
+[data-theme='light'] {
+  --c-bg: #faf8f4;
+  --c-bg-soft: #f3efe7;
+  --c-surface: #ffffff;
+  --c-surface-2: #f7f3ec;
+  --c-line: #e4ded2;
+  --c-line-soft: #ece7dd;
+  --c-text: #15151b;
+  --c-muted: #56565f;
+  --c-dim: #6b6b75; /* 5.0:1 on --c-bg */
+
+  --c-accent: #8a4a00;
+  --c-accent-vivid: #ef8d0b;
+  --c-magenta: #c02a64;
+  --c-violet: #6d28d9;
+  --c-teal: #0d7f72;
+  --c-danger: #c0264a;
+
+  --c-glow: 239 141 11;
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.8) inset, 0 18px 40px -28px rgb(60 40 10 / 0.45);
+  --grid-line: rgb(0 0 0 / 0.04);
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-bg-soft: var(--c-bg-soft);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-line-soft: var(--c-line-soft);
+  --color-ink: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-dim: var(--c-dim);
+  --color-accent: var(--c-accent);
+  --color-vivid: var(--c-accent-vivid);
+  --color-magenta: var(--c-magenta);
+  --color-violet: var(--c-violet);
+  --color-teal: var(--c-teal);
+  --color-danger: var(--c-danger);
+
+  --font-display: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', monospace;
+
+  --radius-card: 14px;
+}
+
+/* ------------------------------------------------------------------ base -- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Sticky header + a little breathing room when jumping to a section. */
+  scroll-padding-top: 6.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* The page paints its own background, so the overscroll area matches. */
+html {
+  background: var(--c-bg);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--c-accent-vivid) 35%, transparent);
+  color: var(--c-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent-vivid);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* The terminal input is a transparent textarea laid over the rendered prompt,
+   so the default ring would draw a box straight through the command line. The
+   terminal frame lights up instead — see Terminal.tsx. (Tailwind's
+   focus-visible:outline-none sits in a layer and loses to the rule above, so
+   this has to be stated here.) */
+.terminal-input:focus-visible {
+  outline: none;
+}
+
+/* Only hide the native cursor where our custom one can actually take over. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-cursor='custom'] body,
+  html[data-cursor='custom'] a,
+  html[data-cursor='custom'] button {
+    cursor: none;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 400;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ------------------------------------------------------------ components -- */
+
+@utility mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-dim);
+}
+
+@utility card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Faint engineering-paper grid. Used behind the hero and the terminal. */
+@utility grid-paper {
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.plasma-text {
+  background: linear-gradient(
+    100deg,
+    var(--c-violet) 0%,
+    var(--c-magenta) 42%,
+    var(--c-accent-vivid) 80%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* A hairline that fades out at both ends — used as a section divider. */
+.rule-fade {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-line) 20%, var(--c-line) 80%, transparent);
+}
+
+/* Film grain. Sits above the background, below content, and never intercepts
+   pointer events. Kept very subtle so it reads as paper, not noise. */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------- utilities -- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  transition: transform 0.18s ease;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Thin, themed scrollbars — including inside the terminal. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--c-line);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--c-dim);
+  background-clip: content-box;
+}
+
+/* Scroll reveals, done with a class toggle instead of an animation library.
+   The transition runs entirely on the compositor. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fade-in {
+  animation: fade-in 0.2s ease both;
+}
+.pop-in {
+  animation: pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Leaving states — the element stays mounted for one short beat. */
+.is-closing {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-caret {
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+
+/* --------------------------------------------------------- reduced motion -- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* The caret is an affordance, not decoration — keep it visible, just still. */
+  .animate-caret {
+    animation: none;
+    opacity: 1;
+  }
+  /* Never leave revealed content stuck at zero opacity. */
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .grain::after {
+    display: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

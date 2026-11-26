@@ -1,0 +1,14 @@
+{
+  "name": "Elfadel Mohamed — Software Engineer & Machine Learning",
+  "short_name": "Elfadel",
+  "description": "Portfolio of Elfadel Mohamed, software engineer and MSc Computer Science student specialising in machine learning.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07070B",
+  "theme_color": "#07070B",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
